@@ -1,0 +1,74 @@
+name: Build Paxar Unit-1 APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Installable Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 36.1 SDK platform
+        run: |
+          sdkmanager "platforms;android-36.1" "build-tools;36.0.0" || true
+
+      - name: Restore or generate debug keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+            else
+              keytool -genkeypair -v -keystore debug.keystore \
+                -storepass android -alias androiddebugkey -keypass android \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
+      - name: Grant execute permission for Gradle wrapper
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --tests com.example.ExampleUnitTest --no-daemon
+
+      - name: Build installable APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Prepare named APK file
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Paxar-Unit-1-Daily-Maintenance-Report.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paxar-Unit-1-APK
+          path: Paxar-Unit-1-Daily-Maintenance-Report.apk
+          if-no-files-found: error
+
+      - name: Publish direct APK download in GitHub Releases
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with:
+          tag_name: latest
+          name: Paxar Unit-1 Latest APK
+          body: Direct installable Android APK for Paxar Unit-1 Daily Maintenance Report.
+          files: Paxar-Unit-1-Daily-Maintenance-Report.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

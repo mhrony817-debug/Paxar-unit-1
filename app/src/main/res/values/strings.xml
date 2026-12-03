@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Paxar Unit-1</string>
+    <string name="app_shared_url">https://ais-pre-htihbbbusozgsfkpyzfivu-628763717986.asia-northeast1.run.app</string>
+    <string name="app_deep_link_url">paxar://unit1</string>
+</resources>

@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "User-customizable branding, theme, cover layout, shift/reporter presets, and alert thresholds for Paxar Unit-1.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "appName": {
+          "type": "string",
+          "description": "Customizable application title"
+        },
+        "unitName": {
+          "type": "string",
+          "description": "Plant or unit name (e.g., PAXAR UNIT-1)"
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company branding label (e.g., AVERY DENNISON)"
+        },
+        "slogan": {
+          "type": "string",
+          "description": "Brand slogan (MAKING POSSIBLE)"
+        },
+        "showWatermark": {
+          "type": "boolean",
+          "description": "Whether the watermark is shown on dashboard and reports"
+        },
+        "watermarkOpacity": {
+          "type": "number",
+          "description": "Watermark opacity factor between 0.03 and 0.35"
+        },
+        "coverImageUri": {
+          "type": "string",
+          "description": "Optional custom cover image URI or local reference"
+        },
+        "coverScale": {
+          "type": "number",
+          "description": "Cover image zoom scale"
+        },
+        "coverOffsetY": {
+          "type": "number",
+          "description": "Cover image vertical alignment offset"
+        },
+        "themePreset": {
+          "type": "string",
+          "description": "Selected color theme preset"
+        },
+        "reportLayout": {
+          "type": "string",
+          "description": "PDF and PNG report layout style"
+        },
+        "lowDieselThresholdLiters": {
+          "type": "number",
+          "description": "Threshold in liters to trigger low diesel stock warning"
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Whether alert notifications and warnings are active"
+        },
+        "shiftOptions": {
+          "type": "array",
+          "description": "Customizable shift dropdown options"
+        },
+        "reporterNames": {
+          "type": "array",
+          "description": "Customizable reporter and engineer name presets"
+        },
+        "statusOptions": {
+          "type": "array",
+          "description": "Customizable equipment status dropdown options"
+        },
+        "activityStatusOptions": {
+          "type": "array",
+          "description": "Customizable maintenance activity status options"
+        },
+        "remarkCategories": {
+          "type": "array",
+          "description": "Customizable remark and issue category options"
+        },
+        "equipmentCategories": {
+          "type": "array",
+          "description": "Customizable equipment categories"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "appName",
+        "unitName",
+        "companyName",
+        "slogan",
+        "showWatermark",
+        "watermarkOpacity",
+        "coverScale",
+        "coverOffsetY",
+        "themePreset",
+        "reportLayout",
+        "lowDieselThresholdLiters",
+        "notificationsEnabled",
+        "shiftOptions",
+        "reporterNames",
+        "statusOptions",
+        "activityStatusOptions",
+        "remarkCategories",
+        "equipmentCategories",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TabTemplate": {
+      "title": "TabTemplate",
+      "description": "Dynamic customizable tab containing ordered sections, equipment items, meter definitions, and custom fields.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the tab"
+        },
+        "tabType": {
+          "type": "string",
+          "description": "Module type identifier (DASHBOARD, REPORT_INFO, METER_READINGS, EQUIPMENT_SYSTEM, MAINTENANCE_ACTIVITIES, REMARKS_ISSUES, REPORT_HISTORY, SETTINGS_BACKUP, CUSTOM)"
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Icon identifier for the tab"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Zero-based display order of the tab"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the tab is currently enabled"
+        },
+        "sections": {
+          "type": "array",
+          "description": "List of configurable sections within this tab"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "tabType",
+        "iconKey",
+        "sortOrder",
+        "enabled",
+        "sections",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MaintenanceReport": {
+      "title": "MaintenanceReport",
+      "description": "Complete daily maintenance report record with report info, meter readings, equipment status, activities, remarks, attachments, and edit audit trail.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "reportDate": {
+          "type": "string",
+          "description": "Report date in yyyy-MM-dd format"
+        },
+        "shift": {
+          "type": "string",
+          "description": "Shift name (General, A, B, C, or custom)"
+        },
+        "preparedBy": {
+          "type": "string",
+          "description": "Engineer or technician preparing the report"
+        },
+        "department": {
+          "type": "string",
+          "description": "Department name"
+        },
+        "dutyEngineer": {
+          "type": "string",
+          "description": "Duty engineer or technician"
+        },
+        "reportingTime": {
+          "type": "string",
+          "description": "Reporting time string"
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Optional approver name"
+        },
+        "reportStatus": {
+          "type": "string",
+          "description": "Report lifecycle status (DRAFT or FINALIZED)"
+        },
+        "customInfoFields": {
+          "type": "array",
+          "description": "Dynamic custom fields for report information"
+        },
+        "meterReadings": {
+          "type": "array",
+          "description": "Configured daily meter reading entries"
+        },
+        "equipmentStatuses": {
+          "type": "array",
+          "description": "Monitored equipment status cards"
+        },
+        "maintenanceActivities": {
+          "type": "array",
+          "description": "Daily maintenance activity log entries"
+        },
+        "remarksAndIssues": {
+          "type": "array",
+          "description": "Remarks, faults, safety issues, and handover notes"
+        },
+        "customSectionValues": {
+          "type": "array",
+          "description": "Values for user-created custom sections and fields"
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Photo and PDF attachment metadata records"
+        },
+        "editHistory": {
+          "type": "array",
+          "description": "Audit trail of report edits"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "reportDate",
+        "shift",
+        "preparedBy",
+        "department",
+        "dutyEngineer",
+        "reportingTime",
+        "approvedBy",
+        "reportStatus",
+        "customInfoFields",
+        "meterReadings",
+        "equipmentStatuses",
+        "maintenanceActivities",
+        "remarksAndIssues",
+        "customSectionValues",
+        "attachments",
+        "editHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workspace/settings": {
+      "schema": {
+        "$ref": "#/entities/WorkspaceSettings"
+      },
+      "description": "Stores per-user workspace customization, branding, cover settings, and presets."
+    },
+    "/users/{userId}/tabs/{tabId}": {
+      "schema": {
+        "$ref": "#/entities/TabTemplate"
+      },
+      "description": "Stores dynamic customizable tabs and their sections/equipment/field definitions."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/MaintenanceReport"
+      },
+      "description": "Stores daily maintenance reports, meter readings, equipment statuses, activities, remarks, attachments, and audit history."
+    }
+  }
+}
