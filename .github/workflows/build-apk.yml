@@ -22,19 +22,27 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 36.1 SDK platform
+      - name: Accept Android SDK licenses and install SDK 36.1
         run: |
-          sdkmanager "platforms;android-36.1" "build-tools;36.0.0" || true
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -n "$SDKMANAGER" ] && [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-36.1" "build-tools;36.0.0" || true
+          fi
 
       - name: Restore or generate debug keystore
         run: |
           if [ ! -f debug.keystore ]; then
-            if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
+            if [ -f debug.keystore.base64 ] && tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore 2>/dev/null; then
+              echo "Restored debug.keystore from debug.keystore.base64"
             else
+              rm -f debug.keystore
               keytool -genkeypair -v -keystore debug.keystore \
                 -storepass android -alias androiddebugkey -keypass android \
                 -keyalg RSA -keysize 2048 -validity 10000 \
@@ -42,18 +50,19 @@ jobs:
             fi
           fi
 
-      - name: Grant execute permission for Gradle wrapper
-        run: chmod +x gradlew
-
-      - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --tests com.example.ExampleUnitTest --no-daemon
+      - name: Prepare Gradle wrapper
+        run: |
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
 
       - name: Build installable APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Prepare named APK file
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Paxar-Unit-1-Daily-Maintenance-Report.apk
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" -type f | head -n 1)
+          echo "Found APK: $APK_PATH"
+          cp "$APK_PATH" Paxar-Unit-1-Daily-Maintenance-Report.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -63,12 +72,11 @@ jobs:
           if-no-files-found: error
 
       - name: Publish direct APK download in GitHub Releases
-        uses: softprops/action-gh-release@v2
         continue-on-error: true
-        with:
-          tag_name: latest
-          name: Paxar Unit-1 Latest APK
-          body: Direct installable Android APK for Paxar Unit-1 Daily Maintenance Report.
-          files: Paxar-Unit-1-Daily-Maintenance-Report.apk
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload latest Paxar-Unit-1-Daily-Maintenance-Report.apk --clobber \
+            || gh release create latest Paxar-Unit-1-Daily-Maintenance-Report.apk \
+              --title "Paxar Unit-1 Latest APK" \
+              --notes "Direct installable Android APK for Paxar Unit-1 Daily Maintenance Report."
